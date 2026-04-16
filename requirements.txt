@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+python-multipart
+opencv-python
+numpy
+scikit-learn
+rembg[cpu]>=2.0.72; python_version >= "3.11" and python_version < "3.14"
