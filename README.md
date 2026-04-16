@@ -93,74 +93,6 @@ uvicorn backend.app.main:app --reload
 - Swagger: http://127.0.0.1:8000/docs
 - Healthcheck: http://127.0.0.1:8000/health
 
-## API hiện có
-
-Base path: `/api/images`
-
-1. `POST /upload`
-- Input: `multipart/form-data`, field `file`
-- Output: `image_id`, `preview_url`, `original_filename`
-
-2. `POST /analyze`
-- Body:
-
-```json
-{
-  "image_id": "<id>",
-  "k": 5
-}
-```
-
-- `k` trong khoảng 2..10
-
-3. `POST /recolor`
-- Body:
-
-```json
-{
-  "image_id": "<id>",
-  "color_mapping": {
-    "#AABBCC": "#112233"
-  }
-}
-```
-
-4. `POST /sharpen`
-- Body:
-
-```json
-{
-  "image_id": "<id>",
-  "source_version": "original",
-  "intensity": 1.2
-}
-```
-
-- `source_version`: `original` hoặc `processed`
-- `intensity`: > 0 và <= 5
-
-5. `POST /remove-background`
-- Body:
-
-```json
-{
-  "image_id": "<id>",
-  "source_version": "original",
-  "method": "rembg",
-  "background_mode": "transparent",
-  "background_color": "#FFFFFF",
-  "blur_strength": 9
-}
-```
-
-- `method`: `rembg` | `grabcut` | `kmeans`
-- `background_mode`: `transparent` | `solid` | `blur`
-
-6. `GET /{image_id}`
-- Trả về ảnh gốc đã upload.
-
-7. `GET /{image_id}/info`
-- Trả về metadata của ảnh: lịch sử xử lý, kết quả phân tích màu, lần sharpen gần nhất, lần remove background gần nhất.
 
 ## Luồng xử lý trong UI
 
@@ -191,14 +123,3 @@ Base path: `/api/images`
 
 Mỗi thao tác xử lý tạo thêm một ảnh kết quả mới và cập nhật `latest_processed_image` trong metadata.
 
-## Lưu ý vận hành
-
-- Nếu `rembg` không sẵn sàng hoặc cho mask không đạt chất lượng, hệ thống sẽ tự fallback sang `grabcut` hoặc `kmeans`.
-- Với `source_version = processed`, cần có kết quả xử lý trước đó; nếu chưa có API sẽ trả lỗi 400.
-- Ảnh xuất hiện dưới `/storage/...` là static files được mount trực tiếp bởi FastAPI.
-
-## Hướng phát triển đề xuất
-
-- Bổ sung endpoint xóa ảnh cũ và dọn storage theo TTL.
-- Thêm test tự động cho pipeline xử lý ảnh.
-- Khóa phiên bản dependency trong `requirements.txt` để tăng tính tái lập môi trường.
